@@ -2,6 +2,8 @@
 @source "../node_modules/@freeappstore/sdk/dist";
 @source "../../node_modules/@freeappstore/sdk/dist";
 
+@custom-variant short (@media (max-height: 480px));
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep, var(--paper));
@@ -17,19 +19,32 @@
   --color-accent-soft: var(--accent-soft, var(--accent));
   --color-accent-deep: var(--accent-deep, var(--accent));
   --color-accent-hover: var(--accent-hover, var(--accent));
-  --color-sky: var(--sky, #0ea5e9);
-  --color-sky-soft: var(--sky-soft, #e0f2fe);
-  --color-sky-deep: var(--sky-deep, #0369a1);
-  --color-mint: var(--mint, #10b981);
-  --color-mint-soft: var(--mint-soft, #d1fae5);
-  --color-mint-deep: var(--mint-deep, #047857);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-deep: var(--sky-deep);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-deep: var(--mint-deep);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft, var(--success));
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft, var(--warning));
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft, var(--danger));
-  --color-scrim: var(--scrim, rgb(0 0 0 / 45%));
+  --color-scrim: var(--scrim);
+  --color-lacquer: var(--art-lacquer);
+  --color-lacquer-deep: var(--art-lacquer-deep);
+  --color-lacquer-light: var(--art-lacquer-light);
+  --color-on-lacquer: var(--art-on-lacquer);
+  --color-gold: var(--art-gold);
+  --color-bamboo: var(--art-bamboo);
+  --color-bamboo-deep: var(--art-bamboo-deep);
+  --color-wood: var(--art-wood);
+  --color-wood-deep: var(--art-wood-deep);
+  --color-slip: var(--art-slip);
+  --color-slip-ink: var(--art-slip-ink);
+  --color-slip-line: var(--art-slip-line);
+  --font-zh: "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "Source Han Serif TC", PMingLiU, serif;
   --radius: var(--radius, 12px);
   --radius-sm: var(--radius-sm, 8px);
   --radius-lg: var(--radius-lg, var(--radius));
@@ -41,6 +56,11 @@
   --animate-sdk-fade-in: sdk-fade-in 150ms ease-out;
   --animate-sdk-slide-up: sdk-slide-up 200ms ease-out;
   --animate-sdk-drawer: sdk-drawer 200ms ease-out;
+  --animate-rattle: rattle 220ms ease-in-out infinite;
+  --animate-climb: climb 1700ms ease-in forwards;
+  --animate-fall: fall 420ms cubic-bezier(0.3, 1.4, 0.6, 1);
+  --animate-toss: toss 900ms ease-in-out;
+  --animate-glow: glow 1400ms ease-in-out infinite;
   @keyframes sdk-fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes sdk-slide-up {
     from { opacity: 0; transform: translateY(8px); }
@@ -50,27 +70,48 @@
     from { transform: translateX(100%); }
     to { transform: translateX(0); }
   }
+  @keyframes rattle {
+    0%, 100% { transform: rotate(-7deg) translateY(0); }
+    50% { transform: rotate(7deg) translateY(-6px); }
+  }
+  @keyframes climb {
+    0%, 25% { transform: translateY(0); }
+    100% { transform: translateY(-34px); }
+  }
+  @keyframes fall {
+    from { opacity: 0; transform: translateY(-40px) rotate(-9deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+  @keyframes toss {
+    0% { transform: translateY(0) rotate(0); }
+    45% { transform: translateY(-46px) rotate(320deg); }
+    100% { transform: translateY(0) rotate(720deg); }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.72; }
+  }
 }
 
 @layer base {
 :root {
-  --paper: #ffffff;
-  --ink: #1a1a1a;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --line-strong: #d1d5db;
-  --panel: #f9fafb;
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --accent: #2563eb;
-  --paper-deep: #f3f4f6;
+  --paper: #fffdfa;
+  --ink: #2b1a14;
+  --muted: #6f5a50;
+  --line: #eadfd4;
+  --line-strong: #cdb9a8;
+  --panel: #fbf4ec;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #c02626;
+  --accent: #a8281e;
+  --paper-deep: #f5ebe0;
   --ink-strong: var(--ink);
-  --panel-glass: rgba(255, 255, 255, 0.72);
+  --panel-glass: rgba(255, 253, 250, 0.78);
   --popover: var(--paper);
   --scrim: rgba(0, 0, 0, 0.5);
-  --accent-soft: #dbeafe;
-  --accent-deep: #1e40af;
+  --accent-soft: #fbe3dc;
+  --accent-deep: #7d1a13;
   --accent-hover: var(--accent-deep);
   --sky: #0284c7;
   --sky-soft: #e0f2fe;
@@ -80,41 +121,63 @@
   --mint-deep: #065f46;
   --success-soft: color-mix(in srgb, var(--success) 15%, var(--paper));
   --warning-soft: color-mix(in srgb, var(--warning) 15%, var(--paper));
-  --danger-soft: color-mix(in srgb, var(--danger) 15%, var(--paper));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--paper));
   --radius: 0.75rem;
   --radius-sm: 0.5rem;
   --radius-lg: 1rem;
-  --shadow: 0 12px 28px rgba(26, 41, 81, 0.08);
+  --shadow: 0 12px 28px rgba(90, 40, 20, 0.1);
   --shadow-lg: var(--shadow);
   --font-display: "Fraunces", Georgia, serif;
   font-family: "Manrope", system-ui, sans-serif;
+
+  /* Drawing colours: lacquer, gold leaf, bamboo and the paper slip. */
+  --art-lacquer: #b32a1f;
+  --art-lacquer-deep: #7c1812;
+  --art-lacquer-light: #d9594b;
+  --art-on-lacquer: #fff3dc;
+  --art-gold: #e3ae45;
+  --art-bamboo: #ecd08f;
+  --art-bamboo-deep: #a37a35;
+  --art-wood: #9a6736;
+  --art-wood-deep: #5c3818;
+  --art-slip: #fdeee6;
+  --art-slip-ink: #2b1a14;
+  --art-slip-line: #b32a1f;
 }
 
-/* Dark mode: the SDK sets data-theme="dark" on <html> when the system is dark
-   or the user picks dark in the Shell's theme toggle. */
+/* Dark mode: the SDK sets data-theme="dark" on <html>. The hall by lamplight. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0f0f0f;
-  --ink: #f5f5f5;
-  --muted: #9ca3af;
-  --line: #2d2d2d;
-  --line-strong: #404040;
-  --panel: #1a1a1a;
-  --success: #22c55e;
+  --paper: #17100d;
+  --ink: #f6ebe0;
+  --muted: #bba697;
+  --line: #3a2a22;
+  --line-strong: #5d463a;
+  --panel: #211713;
+  --success: #4ade80;
   --warning: #fbbf24;
-  --danger: #ef4444;
-  --paper-deep: #0a0a0a;
-  --panel-glass: rgba(26, 26, 26, 0.8);
-  --accent: #60a5fa;
-  --accent-soft: #172554;
-  --accent-deep: #bfdbfe;
+  --danger: #f87171;
+  --paper-deep: #100a08;
+  --panel-glass: rgba(33, 23, 19, 0.82);
+  --accent: #f08d7c;
+  --accent-soft: #4a1d16;
+  --accent-deep: #ffd2c8;
   --sky: #38bdf8;
   --sky-soft: #082f49;
   --sky-deep: #bae6fd;
   --mint: #34d399;
   --mint-soft: #022c22;
   --mint-deep: #a7f3d0;
-  --shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --art-lacquer: #a3271d;
+  --art-lacquer-deep: #651410;
+  --art-lacquer-light: #cf5648;
+  --art-gold: #dfab45;
+  --art-bamboo: #dcc07f;
+  --art-bamboo-deep: #8f6a2d;
+  --art-wood: #875930;
+  --art-wood-deep: #452a12;
+  --art-slip: #f1ddd2;
 }
 
 /* Shell text preferences scale rem-based typography without blocking zoom. */

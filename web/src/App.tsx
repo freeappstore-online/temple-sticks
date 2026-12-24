@@ -1,78 +1,76 @@
-import { type ReactNode, useEffect, useState } from "react";
-import { initApp } from "@freeappstore/sdk";
-import { type NavItem, PageHeader, Shell } from "@freeappstore/sdk/ui";
+import { initApp } from '@freeappstore/sdk'
+import { type NavItem, Shell } from '@freeappstore/sdk/ui'
+import { useEffect, useReducer, useState } from 'react'
+import { cardFor } from './data/cards'
+import { START, step } from './lib/draw'
+import { SETTINGS } from './lib/prefs'
+import { Cards, OneCard } from './screens/Cards'
+import { Draw } from './screens/Draw'
+import { Kept } from './screens/Kept'
+import { Temple } from './screens/Temple'
+import { Icon, ICONS } from './ui'
 
-// "temple-sticks" is replaced by the CLI scaffold or deployment flow with this app's id.
-export const fas = initApp({ appId: "temple-sticks" });
+export const fas = initApp({ appId: 'temple-sticks' })
 
-// The app's screens. Shell renders them as icon + word tabs with the current
-// screen highlighted: a bottom tab bar on phones and tablets (navPlacement="bottom",
-// below 1024px, where PageHeader titles hide visually), the topbar on computers.
-// The app's name shows in the 16px bottom bar of an installed app.
-// Add one entry per primary screen; `title` becomes the browser tab title.
-// Settings and About are not screens: they live behind the topbar's settings
-// button (Shell's built-in Settings page, `about` at its bottom).
 const NAV: NavItem[] = [
-  { label: "Home", href: "/", title: "temple-sticks", icon: <Icon d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" /> },
-  { label: "List", href: "/list", title: "List — temple-sticks", icon: <Icon d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /> },
-  { label: "Stats", href: "/stats", title: "Stats — temple-sticks", icon: <Icon d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
-];
-
-// The component for each NAV href. Unknown paths show Home.
-const SCREENS: Record<string, () => ReactNode> = { "/": Home, "/list": List, "/stats": Stats };
+  { label: 'Draw', href: '/', title: 'Temple Sticks', icon: <Icon d={ICONS.draw} /> },
+  { label: 'My cards', href: '/kept', title: 'My cards | Temple Sticks', icon: <Icon d={ICONS.kept} /> },
+  { label: 'All 60', href: '/cards', title: 'All sixty cards | Temple Sticks', icon: <Icon d={ICONS.all} /> },
+  { label: 'Temple', href: '/temple', title: 'The temple way | Temple Sticks', icon: <Icon d={ICONS.temple} /> },
+]
 
 export default function App() {
-  const [path, setPath] = useState(() => window.location.pathname);
+  const [path, setPath] = useState(location.pathname)
+  // Held here so a look at another screen does not lose the stick in hand.
+  const [draw, act] = useReducer(step, START)
+  const [filter, setFilter] = useState('')
 
-  // Keep the screen in step with the browser's back and forward buttons.
   useEffect(() => {
-    const sync = () => setPath(window.location.pathname);
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
+    const sync = () => setPath(location.pathname)
+    addEventListener('popstate', sync)
+    return () => removeEventListener('popstate', sync)
+  }, [])
 
-  // Nav clicks switch screens without a page load. Shell scrolls to the top
-  // and moves focus to the new screen's PageHeader.
-  const navigate = (href: string) => {
-    window.history.pushState(null, "", href);
-    setPath(window.location.pathname);
-  };
+  const go = (href: string) => {
+    history.pushState(null, '', href)
+    setPath(location.pathname)
+  }
 
-  const Screen = SCREENS[path] ?? Home;
+  const one = /^\/cards\/(\d+)\/?$/.exec(path)
+  const n = one ? Number(one[1]) : 0
+  useEffect(() => {
+    const card = cardFor(n)
+    if (card) document.title = `Stick ${n}: ${card.title} | Temple Sticks`
+  }, [n])
 
-  // No account: the topbar's settings icon opens Settings (your preferences, theme,
-  // text size, install, About). Declare preferences with the settings prop and read
-  // them with useSetting(key). Add signIn only when a feature needs an account.
-  // The 16px bottom bar shows the app's name with "Install app" (worded per
-  // device) in a browser tab, and with the app's address once installed.
   return (
-    <Shell app={fas} appName={"temple-sticks"} nav={NAV} navPlacement="bottom" onNavigate={navigate} about={ABOUT}>
-      <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-        <Screen />
-      </div>
+    <Shell
+      app={fas}
+      appName="Temple Sticks"
+      nav={NAV}
+      navPlacement="bottom"
+      onNavigate={go}
+      settings={SETTINGS}
+      headerActions={
+        one ? (
+          <button type="button" onClick={() => go('/cards')} className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-xl border-0 bg-transparent px-2 text-base font-bold text-accent">
+            <Icon d={ICONS.back} className="size-5" /> All 60
+          </button>
+        ) : undefined
+      }
+      about="Draw a stick the way it is done in the temples and read the wise words on its card. The Chinese verses are the traditional Sixty Jiazi set. The English and the advice were written for this app. Your questions, cards and notes stay on this device."
+    >
+      {one ? (
+        <OneCard key={n} n={n} go={go} />
+      ) : path === '/kept' ? (
+        <Kept go={go} />
+      ) : path === '/cards' ? (
+        <Cards go={go} filter={filter} setFilter={setFilter} />
+      ) : path === '/temple' ? (
+        <Temple go={go} />
+      ) : (
+        <Draw draw={draw} act={act} go={go} />
+      )}
     </Shell>
-  );
-}
-
-const ABOUT = "temple-sticks is a free app on FreeAppStore.";
-
-// A 20px stroke icon for a nav item. Decorative: the label names the screen.
-function Icon({ d }: { d: string }) {
-  return (
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  );
-}
-
-function Home() {
-  return <PageHeader title={"Welcome to temple-sticks"} description="Edit web/src/App.tsx to get started." />;
-}
-
-function List() {
-  return <PageHeader title="List" description="A sample screen. Replace it with one of your app's screens, or remove it from NAV." />;
-}
-
-function Stats() {
-  return <PageHeader title="Stats" description="A sample screen. Replace it with one of your app's screens, or remove it from NAV." />;
+  )
 }

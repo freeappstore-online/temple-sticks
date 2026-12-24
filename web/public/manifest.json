@@ -1,14 +1,21 @@
 {
-  "name": "temple-sticks",
-  "short_name": "temple-sticks",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
-  "orientation": "any",
+  "name": "Temple Sticks",
+  "short_name": "Temple Sticks",
+  "description": "Shake the cup, draw a temple stick and read the old verse and wise words on its card.",
   "id": "/",
+  "start_url": "/",
   "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffdfa",
+  "theme_color": "#a8281e",
   "min_viewport_width": 320,
+  "permissions": [
+    {
+      "name": "motion",
+      "reason": "Lets you draw a stick by shaking your phone."
+    }
+  ],
   "icons": [
     {
       "src": "/pwa-192x192.png",
