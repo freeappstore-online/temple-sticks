@@ -1,0 +1,21 @@
+{
+  "name": "temple-sticks",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm --filter @temple-sticks/web dev",
+    "build": "pnpm --filter @temple-sticks/web build",
+    "preview": "pnpm --filter @temple-sticks/web preview",
+    "typecheck": "pnpm --filter @temple-sticks/web exec tsc -b",
+    "test": "pnpm --filter @temple-sticks/web test"
+  }
+}
